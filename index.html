@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Signup form</title>
+  <style>
+    :root {
+      --max-width: 520px;
+      --accent: #0066cc;
+      --bg: #f7f9fb;
+      --card: #ffffff;
+      --muted: #666;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+    }
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: var(--max-width);
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(12,20,30,0.08);
+      padding: 20px;
+    }
+    h1 { margin-top: 0; font-size: 1.25rem; }
+    form { display: grid; gap: 12px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .hint { font-size: 0.85rem; color: var(--muted); margin-top: -6px; margin-bottom: 6px; }
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d7de;
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    .row { display:flex; gap:12px; }
+    .gender { display:flex; gap:12px; align-items:center; }
+    .controls { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+    .terms { display:flex; gap:8px; align-items:center; }
+    button[type="submit"]{
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+    .small { font-size:0.85rem; color:var(--muted); }
+    .password-field { position: relative; }
+    .toggle-pass {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 0.9rem;
+    }
+    .error { color: #b00020; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="form-title">
+    <h1 id="form-title">Create an account</h1>
+
+    <form id="signupForm" novalidate>
+      <!-- USERNAME -->
+      <div>
+        <label for="username">Username</label>
+        <input id="username"
+               name="username"
+               type="text"
+               minlength="3"
+               maxlength="30"
+               pattern="^[A-Za-z0-9._-]{3,30}$"
+               autocomplete="username"
+               required
+               aria-describedby="usernameHelp" />
+        <div id="usernameHelp" class="hint">3–30 characters; letters, numbers, dot, underscore or hyphen.</div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div>
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password"
+                 name="password"
+                 type="password"
+                 minlength="8"
+                 autocomplete="new-password"
+                 required
+                 aria-describedby="passwordHelp" />
+          <button id="togglePassword" type="button" class="toggle-pass" aria-label="Show password">Show</button>
+        </div>
+        <div id="passwordHelp" class="hint">Minimum 8 characters. Use letters and numbers for a stronger password.</div>
+      </div>
+
+      <!-- PHONE -->
+      <div>
+        <label for="phone">Phone number</label>
+        <input id="phone"
+               name="phone"
+               type="tel"
+               inputmode="tel"
+               placeholder="+1 555-555-0123"
+               pattern="^\+?[0-9\s\-\(\)]{7,20}$"
+               required
+               aria-describedby="phoneHelp" />
+        <div id="phoneHelp" class="hint">Include country code (e.g. +1) or local number. Digits, spaces, parentheses and dashes allowed.</div>
+      </div>
+
+      <!-- GENDER -->
+      <div>
+        <label>Gender</label>
+        <div class="gender" role="radiogroup" aria-labelledby="genderLabel">
+          <label><input type="radio" name="gender" value="female" required> Female</label>
+          <label><input type="radio" name="gender" value="male"> Male</label>
+          <label><input type="radio" name="gender" value="nonbinary"> Non-binary</label>
+          <label><input type="radio" name="gender" value="prefer_not"> Prefer not to say</label>
+        </div>
+      </div>
+
+      <!-- TERMS -->
+      <div class="terms">
+        <input id="terms" name="terms" type="checkbox" required />
+        <label for="terms" class="small">I accept the <a href="#" target="_blank" rel="noopener">terms and conditions</a></label>
+      </div>
+
+      <div class="controls">
+        <div class="small">All fields required</div>
+        <button id="submitBtn" type="submit">Create account</button>
+      </div>
+
+      <div id="formError" class="error" role="alert" aria-live="polite" style="display:none;"></div>
+    </form>
+  </main>
+
+  <script>
+    (function(){
+      const form = document.getElementById('signupForm');
+      const toggle = document.getElementById('togglePassword');
+      const password = document.getElementById('password');
+      const submitBtn = document.getElementById('submitBtn');
+      const formError = document.getElementById('formError');
+
+      // Toggle password visibility
+      toggle.addEventListener('click', () => {
+        const isTypePassword = password.type === 'password';
+        password.type = isTypePassword ? 'text' : 'password';
+        toggle.textContent = isTypePassword ? 'Hide' : 'Show';
+        toggle.setAttribute('aria-pressed', String(isTypePassword));
+      });
+
+      // Custom client-side validation + user-friendly messages
+      form.addEventListener('submit', (e) => {
+        formError.style.display = 'none';
+        formError.textContent = '';
+
+        // built-in validity check
+        if (!form.checkValidity()) {
+          e.preventDefault();
+          // find first invalid control for message
+          const firstInvalid = form.querySelector(':invalid');
+          if (firstInvalid) {
+            firstInvalid.focus();
+            let message = firstInvalid.validationMessage || 'Please fill out this field correctly.';
+            // Provide clearer messages for some fields
+            if (firstInvalid.id === 'username') {
+              message = 'Username must be 3–30 characters: letters, numbers, ., _ or -';
+            } else if (firstInvalid.id === 'password') {
+              message = 'Password must be at least 8 characters.';
+            } else if (firstInvalid.id === 'phone') {
+              message = 'Enter a valid phone number (digits, spaces, parentheses, dashes allowed).';
+            } else if (firstInvalid.name === 'gender') {
+              message = 'Please select a gender option.';
+            } else if (firstInvalid.id === 'terms') {
+              message = 'You must accept the terms and conditions to continue.';
+            }
+            formError.textContent = message;
+            formError.style.display = 'block';
+          }
+          return;
+        }
+
+        // If we get here, the client-side validation passed.
+        // In a real app, submit via fetch or let it post to the server.
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Processing...';
+
+        // Example: show captured values in console (remove in production)
+        const data = new FormData(form);
+        const payload = Object.fromEntries(data.entries());
+        console.log('Form payload (example):', payload);
+
+        // Simulate success (replace with real submission)
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create account';
+          alert('Form submitted (example). Check console for payload.');
+          form.reset();
+        }, 700);
+      });
+    })();
+  </script>
+</body>
+</html>
